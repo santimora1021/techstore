@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:fragment="head">
+    <meta charset="UTF-8"/>
+    <title th:text="#{aplicacion.titulo}">TechStore</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/webjars/font-awesome/css/all.min.css}" rel="stylesheet"/>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+</head>
+<body>
+    <!-- BARRA DE NAVEGACIÓN GLOBAL (NAVBAR) -->
+    <header th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container">
+            <!-- Logo de la aplicación -->
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" th:href="@{/}">
+                <i class="fa-solid fa-code-branch text-primary"></i> 
+                <span th:text="#{aplicacion.titulo}">TechStore</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Enlaces principales del menú -->
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}">[[#{menu.inicio}]]</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/producto/listado}">[[#{menu.productos}]]</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/categoria/listado}">[[#{menu.categorias}]]</a>
+                    </li>
+                </ul>
+
+                <!-- Barra de búsqueda pública -->
+                <form class="d-flex me-3" th:action="@{/pruebas/busqueda}" method="get">
+                    <div class="input-group input-group-sm">
+                        <input class="form-control" 
+                               type="search" 
+                               name="texto" 
+                               th:placeholder="#{buscador.placeholder}" 
+                               aria-label="Search">
+                        <button class="btn btn-outline-light" type="submit">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Selector de Idiomas -->
+                <ul class="navbar-nav me-3">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-language"></i> [[#{menu.idioma}]]
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-menu-item nav-link text-dark px-3" th:href="@{/(lang='es')}">Español</a></li>
+                            <li><a class="dropdown-menu-item nav-link text-dark px-3" th:href="@{/(lang='en')}">English</a></li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <!-- BOTÓN DEL CARRITO -->
+                <a th:href="@{/carrito/listado}" class="btn btn-outline-light btn-sm me-3 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span>[[#{menu.carrito}]]</span>
+                </a>
+
+                <!-- Botón de Iniciar Sesión -->
+                <a th:href="@{/login}" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                    <i class="fa-solid fa-user"></i> [[#{menu.login}]]
+                </a>
+            </div>
+        </div>
+    </header>
+    
+    <!-- SECCIÓN DE AVISOS / ALERTAS ACCIONES -->
+    <section th:fragment="avisos" class="container my-3">
+        <div class="row" th:if="${todoOk != null}">
+            <div class="col">
+                <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+                    <i class="fa-solid fa-circle-check me-2"></i>
+                    <strong th:text="#{mensaje.actualizado}">¡Éxito!</strong> [[${todoOk}]]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <div class="row" th:if="${error != null}">
+            <div class="col">
+                <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
+                    <i class="fa-solid fa-circle-exclamation me-2"></i>
+                    <strong th:text="#{error}">¡Error!</strong> [[${error}]]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PIE DE PÁGINA GLOBAL (FOOTER) -->
+    <footer th:fragment="footer" class="bg-dark text-light py-4 mt-5 border-top border-secondary">
+        <div class="container text-center">
+            <p class="mb-1">&copy; 2026 <span th:text="#{aplicacion.titulo}">TechStore</span>. Todos los derechos reservados.</p>
+            <small class="text-muted">Desarrollado para la Gestión de Inventario y Catálogo Tecnológico</small>
+        </div>
+    </footer>
+
+</body>
+</html>

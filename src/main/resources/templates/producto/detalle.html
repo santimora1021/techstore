@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns="http://www.w3.org/1999/xhtml">
+    <head th:replace="~{general/fragmentos :: head}">
+        <title>TechStore - Detalle</title>
+    </head>
+    <body class="bg-light">
+        <header th:replace="~{general/fragmentos :: navbar}"></header>
+
+        <main class="container my-5 bg-white p-5 rounded-4 shadow-sm">
+            <div class="row g-5">
+
+                <!-- Columna Izquierda: Imagen del Producto -->
+                <div class="col-md-5 d-flex flex-column align-items-center justify-content-center border-end border-light">
+                    <div class="p-3 bg-light rounded-4 d-flex align-items-center justify-content-center" style="width: 100%; height: 400px;">
+                        <img th:src="${producto.rutaImagen}" 
+                             class="img-fluid object-fit-contain" 
+                             style="max-height: 100%; max-width: 100%;" 
+                             alt="Imagen del dispositivo"/>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Información y Compra -->
+                <div class="col-md-7 d-flex flex-column justify-content-center">
+
+                    <!-- Título / Descripción Comercial -->
+                    <h2 class="fw-bold text-dark mb-2" th:text="${producto.descripcion}">Nombre del Producto</h2>
+
+                    <!-- Estado de Inventario (Existencias) -->
+                    <p class="text-muted small mb-4">
+                        <i class="fa-solid fa-boxes-stacked me-1"></i> 
+                        Disponibles en tienda: <span class="fw-bold text-dark">[[${producto.existencias}]] unidades</span>
+                    </p>
+
+                    <!-- Detalles / Especificaciones técnicas -->
+                    <div class="mb-4 bg-light p-3 rounded-3" th:if="${producto.detalle != null and !producto.detalle.empty}">
+                        <h6 class="fw-bold text-secondary mb-2">
+                            <i class="fa-solid fa-microchip me-1"></i> Especificaciones Técnicas:
+                        </h6>
+                        <!-- Muestra el texto largo guardado en la base de datos -->
+                        <p class="text-dark mb-0 lh-base" style="white-space: pre-line;" th:text="${producto.detalle}">
+                            Detalles del dispositivo...
+                        </p>
+                    </div>
+
+                    <!-- Precio Formateado en grande -->
+                    <div class="mb-4">
+                        <h2 class="text-primary fw-bold display-6 mb-0">
+                            ¢[[${#numbers.formatDecimal(producto.precio, 1, 'POINT', 2, 'COMMA')}]]
+                        </h2>
+                        <small class="text-muted fw-semibold">I.V.A.I (Impuestos Incluidos)</small>
+                    </div>
+
+                    <!-- Formulario de Acción de Compra -->
+                    <form th:action="@{/carrito/agregar-detalle}" method="post" class="mt-2">
+                        <input type="hidden" name="idProducto" th:value="${producto.idProducto}"/>
+
+                        <div class="d-flex align-items-center gap-3">
+                            <!-- Selector de Cantidad Variable -->
+                            <div style="width: 130px;">
+                                <label class="form-label text-muted small fw-bold mb-1">Cantidad</label>
+                                <input type="number" name="cantidad" value="1" min="1" th:max="${producto.existencias}" 
+                                       class="form-control text-center fw-bold bg-light border-0 py-2.5 rounded-pill"
+                                       oninvalid="this.setCustomValidity('La cantidad no puede superar las existencias disponibles')"
+                                       oninput="this.setCustomValidity('')"/>
+                            </div>
+
+                            <!-- Botón de Añadir al Carrito -->
+                            <div class="flex-grow-1 pt-4">
+                                <button type="submit" class="btn btn-danger btn-lg w-100 rounded-pill py-2.5 fw-bold shadow-sm text-uppercase d-flex align-items-center justify-content-center gap-2">
+                                    <i class="fa-solid fa-cart-plus"></i> Añadir al Carrito
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Botón secundario para regresar -->
+                    <div class="mt-4 border-top pt-3">
+                        <a th:href="@{/}" class="btn btn-link text-secondary p-0 text-decoration-none small">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Regresar al catálogo completo
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

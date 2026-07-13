@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}">
+        <title>TechStore - Tu Tienda de Tecnología</title>
+    </head>
+    <body class="bg-light">
+        <header th:replace="~{general/fragmentos :: header}"/>
+        
+        <main class="container my-5">
+            <!-- Pestañas de categorías superiores (Se mantienen arriba) -->
+            <section th:replace="~{consultas/fragmentos :: tabs}"/>
+            
+            <!-- División en columnas para el Filtro y el Catálogo -->
+            <div class="row mt-4">
+                
+                <!-- COLUMNA IZQUIERDA: FILTRO POR PRECIO -->
+                <div class="col-md-3 mb-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                        <h5 class="fw-bold text-dark mb-4">Filtro Por Precio</h5>
+                        
+                        <form th:action="@{/pruebas/rango-precio}" method="get">
+                            <!-- Control Deslizante de Precio Mínimo -->
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold mb-1">Precio Mínimo</label>
+                                <input type="range" class="form-range" name="precioInf" 
+                                       min="0" max="1000000" step="500"
+                                       style="accent-color: #dc3545;"
+                                       th:value="${precioInfSeleccionado != null} ? ${precioInfSeleccionado} : 900"
+                                       id="rangeMin" oninput="outputMin.value = this.value">
+                                <div class="text-secondary small fw-medium mt-1">
+                                    Precio: ¢<output id="outputMin" th:text="${precioInfSeleccionado != null} ? ${precioInfSeleccionado} : 900">900</output>
+                                </div>
+                            </div>
+
+                            <!-- Control Deslizante de Precio Máximo -->
+                            <div class="mb-4">
+                                <label class="form-label text-muted small fw-bold mb-1">Precio Máximo</label>
+                                <input type="range" class="form-range" name="precioSup" 
+                                       min="0" max="1000000" step="500"
+                                       style="accent-color: #dc3545;"
+                                       th:value="${precioSupSeleccionado != null} ? ${precioSupSeleccionado} : 925010"
+                                       id="rangeMax" oninput="outputMax.value = this.value">
+                                <div class="text-secondary small fw-medium mt-1">
+                                    ¢<output id="outputMax" th:text="${precioSupSeleccionado != null} ? ${precioSupSeleccionado} : 925010">925,010</output>
+                                </div>
+                            </div>
+
+                            <!-- Botón de Filtrar -->
+                            <button type="submit" class="btn btn-light bg-light-subtle text-dark border rounded-pill px-4 py-2 w-100 fw-bold shadow-sm text-uppercase fs-7">
+                                Filtrar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Filtro por Tarjetas -->
+                <div class="col-md-9">
+                    <section th:replace="~{consultas/fragmentos :: tarjetas}"/>
+                </div>
+                
+            </div>
+        </main>
+        
+        <section th:replace="~{general/fragmentos :: avisos}"/>
+        
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns="http://www.w3.org/1999/xhtml">
+    <head th:replace="~{general/fragmentos :: head}">
+        <title>TechStore - Carrito</title>
+    </head>
+    <body class="bg-light">
+
+        <!-- Navbar global de la app -->
+        <header th:replace="~{general/fragmentos :: navbar}"></header>
+
+        <main class="container my-5">
+            <div class="row">
+                <div class="col-12">
+                    <h2 class="fw-bold text-dark mb-4" th:text="#{carrito.titulo}">Tu Carrito de Compras</h2>
+                </div>
+            </div>
+
+            <!-- CASO A: EL CARRITO ESTÁ VACÍO -->
+            <div class="row" th:if="${items == null or items.empty}">
+                <div class="col-12 text-center my-5">
+                    <div class="alert alert-white border py-5 shadow-sm rounded-4">
+                        <i class="fa-solid fa-cart-shopping fa-3x mb-3 text-muted"></i>
+                        <h4 class="fw-bold text-secondary" th:text="#{carrito.vacio}">Tu carrito está vacío actualmente.</h4>
+                        <a th:href="@{/}" class="btn btn-primary rounded-pill px-4 mt-3">
+                            <i class="fa-solid fa-arrow-left me-2"></i> Volver a la Tienda
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CASO B: EL CARRITO TIENE ELEMENTOS -->
+            <div class="row g-4" th:if="${items != null and !items.empty}">
+                <!-- Tabla con el desglose de productos -->
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="table-responsive">
+                            <table class="table table-align-middle mb-0 bg-white">
+                                <thead class="table-dark text-uppercase fs-7">
+                                    <tr>
+                                        <th class="ps-4 py-3" th:text="#{producto.listado}">Producto</th>
+                                        <th class="text-center py-3" th:text="#{producto.precio}">Precio</th>
+                                        <th class="text-center py-3" style="width: 140px;">Cantidad</th>
+                                        <th class="text-end py-3" th:text="#{carrito.total}">Total</th>
+                                        <th class="pe-4 py-3 text-center"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${items}">
+                                        <!-- Miniatura e info del producto -->
+                                        <td class="ps-4 py-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <img th:src="${item.rutaImagen}" class="rounded border p-1 bg-light" style="width: 50px; height: 50px; object-fit: contain;" alt="Img"/>
+                                                <div>
+                                                    <h6 class="fw-bold text-dark mb-0 text-truncate" style="max-width: 250px;" th:text="${item.descripcion}">Nombre</h6>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <!-- Precio Unitario -->
+                                        <td class="text-center py-3 fw-semibold text-muted">
+                                            ¢[[${#numbers.formatDecimal(item.precio, 1, 'POINT', 2, 'COMMA')}]]
+                                        </td>
+                                        <!-- Formulario para Modificar Cantidad -->
+                                        <td class="text-center py-3">
+                                            <form th:action="@{/carrito/guardar}" method="post" class="d-flex justify-content-center">
+                                                <input type="hidden" name="idProducto" th:value="${item.idProducto}"/>
+                                                <div class="input-group input-group-sm" style="max-width: 100px;">
+                                                    <input type="number" name="cantidad" 
+                                                           th:value="${item.cantidad}" 
+                                                           min="1" 
+                                                           th:max="${item.existencias}" 
+                                                           class="form-control text-center fw-bold" 
+                                                           onchange="this.form.submit()"
+                                                           oninvalid="this.setCustomValidity('No puedes agregar más unidades de las que hay en stock')"
+                                                           oninput="this.setCustomValidity('')"/>
+                                                </div>
+                                            </form>
+                                        </td>
+                                        <!-- Subtotal por fila -->
+                                        <td class="text-end py-3 fw-bold text-dark">
+                                            ¢[[${#numbers.formatDecimal(item.precio * item.cantidad, 1, 'POINT', 2, 'COMMA')}]]
+                                        </td>
+                                        <!-- Botón Eliminar de Fila -->
+                                        <td class="pe-4 py-3 text-center">
+                                            <a th:href="@{/carrito/eliminar/{id}(id=${item.idProducto})}" class="text-danger-emphasis btn btn-link p-0">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resumen de Pago (Caja Lateral) -->
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                        <h5 class="fw-bold text-dark border-bottom pb-3 mb-3">Resumen de tu Orden</h5>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="text-muted fw-medium" th:text="#{carrito.total}">Total a Pagar</span>
+                            <span class="fs-4 fw-bold text-primary">
+                                ¢[[${#numbers.formatDecimal(carritoTotal, 1, 'POINT', 2, 'COMMA')}]]
+                            </span>
+                        </div>
+
+                        <button class="btn btn-primary w-100 rounded-pill py-2.5 fw-bold shadow-sm mb-2">
+                            <i class="fa-solid fa-credit-card me-2"></i> Procesar Pago
+                        </button>
+                        <a th:href="@{/}" class="btn btn-outline-secondary w-100 rounded-pill py-2.5 small">
+                            Seguir Comprando
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer de la aplicación -->
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+
+    </body>
+</html>
