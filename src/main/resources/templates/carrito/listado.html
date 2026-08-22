@@ -16,7 +16,7 @@
                 </div>
             </div>
 
-            <!-- CASO A: EL CARRITO ESTÁ VACÍO -->
+            <!-- Vista de carrito vacío -->
             <div class="row" th:if="${items == null or items.empty}">
                 <div class="col-12 text-center my-5">
                     <div class="alert alert-white border py-5 shadow-sm rounded-4">
@@ -29,7 +29,7 @@
                 </div>
             </div>
 
-            <!-- CASO B: EL CARRITO TIENE ELEMENTOS -->
+            <!-- Vista de carrito con productos -->
             <div class="row g-4" th:if="${items != null and !items.empty}">
                 <!-- Tabla con el desglose de productos -->
                 <div class="col-lg-8">
@@ -105,9 +105,9 @@
                             </span>
                         </div>
 
-                        <button class="btn btn-primary w-100 rounded-pill py-2.5 fw-bold shadow-sm mb-2">
+                        <a th:href="@{/checkout}" class="btn btn-primary w-100 rounded-pill py-2.5 fw-bold shadow-sm mb-2 d-flex align-items-center justify-content-center gap-2">
                             <i class="fa-solid fa-credit-card me-2"></i> Procesar Pago
-                        </button>
+                        </a>
                         <a th:href="@{/}" class="btn btn-outline-secondary w-100 rounded-pill py-2.5 small">
                             Seguir Comprando
                         </a>

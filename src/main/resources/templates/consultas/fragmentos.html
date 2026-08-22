@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org">
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
     <head></head>
     <body>
 
@@ -37,11 +38,31 @@
                     <div class="col" th:each="p : ${productos}">
                         <div class="card h-100 shadow-sm border-0 position-relative">
                             <span th:if="${p.existencias &lt;= 5 and p.existencias &gt; 0}" 
-                                  class="position-absolute top-0 start-0 m-2 badge bg-warning text-dark">
+                                  class="position-absolute top-0 start-0 m-2 badge bg-warning text-dark" style="z-index: 2;">
                                 ¡Últimas unidades!
                             </span>
                             
-                            <!-- Abrir producto con click en imagen -->
+                            <!-- Botón de Wishlist (Corazón) en esquina superior derecha -->
+                            <div class="position-absolute top-0 end-0 m-2" style="z-index: 2;">
+                                <button sec:authorize="isAuthenticated()"
+                                        type="button" 
+                                        class="btn btn-sm btn-light rounded-circle shadow-sm d-flex align-items-center justify-content-center p-0" 
+                                        style="width: 36px; height: 36px; border: 1px solid rgba(0,0,0,0.08); transition: transform 0.2s;"
+                                        th:onclick="'toggleWishlist(this, ' + ${p.idProducto} + ')'"
+                                        th:title="${wishlistIds != null and wishlistIds.contains(p.idProducto)} ? 'Eliminar de lista de deseos' : 'Agregar a lista de deseos'">
+                                    <i class="fs-5" 
+                                       th:classappend="${wishlistIds != null and wishlistIds.contains(p.idProducto)} ? 'fa-solid fa-heart text-danger' : 'fa-regular fa-heart text-muted'"></i>
+                                </button>
+                                <a sec:authorize="isAnonymous()" 
+                                   th:href="@{/login}" 
+                                   class="btn btn-sm btn-light rounded-circle shadow-sm d-flex align-items-center justify-content-center p-0" 
+                                   style="width: 36px; height: 36px; border: 1px solid rgba(0,0,0,0.08);"
+                                   title="Inicia sesión para agregar a lista de deseos">
+                                    <i class="fa-regular fa-heart text-muted fs-5"></i>
+                                </a>
+                            </div>
+                            
+                            <!-- Enlace a detalle en imagen -->
                             <a th:href="@{/pruebas/producto/detalle/{id}(id=${p.idProducto})}" class="text-decoration-none">
                                 <img th:src="${p.rutaImagen}" class="card-img-top p-3 img-fluid" 
                                      alt="Imagen del producto" style="max-height: 200px; object-fit: contain;"/>
@@ -51,10 +72,24 @@
                                 <div>
                                     <span class="text-muted small" th:text="${p.categoria.descripcion}">Categoría</span>
                                     
-                                    <!-- Abrir producto con click en titulo -->
+                                    <!-- Enlace a detalle en título -->
                                     <a th:href="@{/pruebas/producto/detalle/{id}(id=${p.idProducto})}" class="text-decoration-none text-dark">
-                                        <h5 class="card-title fw-bold text-truncate mt-1" th:text="${p.descripcion}">Nombre del Producto</h5>
+                                        <h5 class="card-title fw-bold text-truncate mt-1 mb-1" th:text="${p.descripcion}">Nombre del Producto</h5>
                                     </a>
+
+                                    <!-- Calificación con estrellas y cantidad de opiniones -->
+                                    <div class="d-flex align-items-center gap-1 mb-2"
+                                         th:with="prom=${promediosCalificaciones != null and promediosCalificaciones.containsKey(p.idProducto) ? promediosCalificaciones[p.idProducto] : 0.0}, cnt=${conteosCalificaciones != null and conteosCalificaciones.containsKey(p.idProducto) ? conteosCalificaciones[p.idProducto] : 0}">
+                                        <div class="text-warning small" style="font-size: 0.8rem;">
+                                            <i th:each="i : ${#numbers.sequence(1, 5)}" 
+                                               th:class="${prom > 0 and i <= prom ? 'fa-solid fa-star' : (prom > 0 and i - 0.5 <= prom ? 'fa-solid fa-star-half-stroke' : 'fa-regular fa-star')}"></i>
+                                        </div>
+                                        <span class="text-muted small ms-1" style="font-size: 0.78rem;">
+                                            <span th:if="${cnt > 0}" class="fw-bold text-dark">[[${prom}]]</span>
+                                            <span th:if="${cnt > 0}" class="text-muted">(<span th:text="${cnt}">0</span>)</span>
+                                            <span th:if="${cnt == 0}" class="text-secondary" style="font-size: 0.75rem;">Sin opiniones</span>
+                                        </span>
+                                    </div>
                                     
                                     <p class="card-text text-muted small text-truncate" th:text="${p.detalle}">Especificaciones...</p>
                                 </div>

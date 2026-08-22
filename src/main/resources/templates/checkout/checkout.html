@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns="http://www.w3.org/1999/xhtml">
+    <head th:replace="~{general/fragmentos :: head}">
+        <title>TechStore - Finalizar Compra</title>
+    </head>
+    <body class="bg-light">
+
+        <!-- Navbar global -->
+        <header th:replace="~{general/fragmentos :: navbar}"></header>
+
+        <main class="container my-5">
+            <!-- Titulo y Breadcrumb -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="fw-bold text-dark mb-1">
+                        <i class="fa-solid fa-lock text-success me-2"></i>Finalizar Compra
+                    </h2>
+                    <p class="text-muted small">Completa los 3 pasos para procesar tu orden de forma segura.</p>
+                </div>
+            </div>
+
+            <!-- Indicador de Pasos (Wizard Stepper) -->
+            <div class="row mb-5">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                        <div class="d-flex justify-content-around align-items-center flex-wrap gap-2 text-center">
+                            <!-- Paso 1 -->
+                            <div class="step-item d-flex align-items-center gap-2" id="stepIndicator1">
+                                <span class="step-number rounded-circle bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">1</span>
+                                <span class="step-text fw-bold text-dark">Dirección de Envío</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-muted d-none d-md-block"></i>
+
+                            <!-- Paso 2 -->
+                            <div class="step-item d-flex align-items-center gap-2" id="stepIndicator2">
+                                <span class="step-number rounded-circle bg-light text-muted border fw-bold d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">2</span>
+                                <span class="step-text fw-semibold text-muted">Método de Pago</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-muted d-none d-md-block"></i>
+
+                            <!-- Paso 3 -->
+                            <div class="step-item d-flex align-items-center gap-2" id="stepIndicator3">
+                                <span class="step-number rounded-circle bg-light text-muted border fw-bold d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">3</span>
+                                <span class="step-text fw-semibold text-muted">Confirmación</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mensajes de Alerta -->
+            <div class="row mb-3" th:if="${error != null}">
+                <div class="col-12">
+                    <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i> [[${error}]]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenido Principal: Formulario y Resumen -->
+            <div class="row g-4">
+                <!-- COLUMNA IZQUIERDA: FORMULARIO MULTI-PASO -->
+                <div class="col-lg-8">
+                    <form id="checkoutForm" th:action="@{/checkout/procesar}" th:object="${checkoutDto}" method="post" class="needs-validation" novalidate>
+                        
+                        <!-- Paso 1: Dirección y datos de envío -->
+                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4 step-pane" id="stepPane1">
+                            <h4 class="fw-bold text-dark mb-3">
+                                <i class="fa-solid fa-truck text-primary me-2"></i>1. Datos de Contacto y Envío
+                            </h4>
+                            <hr class="mb-4">
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Nombre <span class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{nombre}" class="form-control" placeholder="Ej: Juan" required/>
+                                    <div class="invalid-feedback">Ingresa tu nombre.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Apellidos <span class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{apellidos}" class="form-control" placeholder="Ej: Castro Mora" required/>
+                                    <div class="invalid-feedback">Ingresa tus apellidos.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Teléfono de Contacto <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fa-solid fa-phone"></i></span>
+                                        <input type="tel" th:field="*{telefono}" class="form-control" placeholder="Ej: 8888-8888" required/>
+                                    </div>
+                                    <div class="invalid-feedback">Ingresa un número telefónico.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Correo Electrónico <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
+                                        <input type="email" th:field="*{correo}" class="form-control" placeholder="nombre@correo.com" required/>
+                                    </div>
+                                    <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">Provincia <span class="text-danger">*</span></label>
+                                    <select th:field="*{provincia}" class="form-select" id="selectProvincia" required>
+                                        <option value="">Seleccione...</option>
+                                        <option value="San José">San José</option>
+                                        <option value="Alajuela">Alajuela</option>
+                                        <option value="Cartago">Cartago</option>
+                                        <option value="Heredia">Heredia</option>
+                                        <option value="Guanacaste">Guanacaste</option>
+                                        <option value="Puntarenas">Puntarenas</option>
+                                        <option value="Limón">Limón</option>
+                                    </select>
+                                    <div class="invalid-feedback">Selecciona tu provincia.</div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">Cantón <span class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{canton}" class="form-control" placeholder="Ej: Montes de Oca" required/>
+                                    <div class="invalid-feedback">Ingresa tu cantón.</div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">Distrito</label>
+                                    <input type="text" th:field="*{distrito}" class="form-control" placeholder="Ej: San Pedro"/>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label small fw-bold">Dirección Exacta (Señas) <span class="text-danger">*</span></label>
+                                    <textarea th:field="*{direccionExacta}" class="form-control" rows="3" placeholder="Calle, número de casa o puntos de referencia..." required></textarea>
+                                    <div class="invalid-feedback">Por favor detalla la dirección exacta para la entrega.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Código Postal</label>
+                                    <input type="text" th:field="*{codigoPostal}" class="form-control" placeholder="Ej: 11501"/>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Notas de Entrega (Opcional)</label>
+                                    <input type="text" th:field="*{notas}" class="form-control" placeholder="Ej: Dejar en portería o tocar el timbre"/>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end mt-4">
+                                <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold" onclick="irAlPaso(2)">
+                                    Continuar al Pago <i class="fa-solid fa-arrow-right ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Paso 2: Método de pago -->
+                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4 step-pane d-none" id="stepPane2">
+                            <h4 class="fw-bold text-dark mb-3">
+                                <i class="fa-solid fa-credit-card text-primary me-2"></i>2. Método de Pago
+                            </h4>
+                            <hr class="mb-4">
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <div class="card border p-3 rounded-4 payment-card h-100 border-primary bg-light-subtle" id="cardTarjeta" onclick="seleccionarMetodo('TARJETA')" style="cursor: pointer;">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" th:field="*{metodoPago}" value="TARJETA" id="metodoTarjeta" checked>
+                                            <label class="form-check-label fw-bold text-dark d-flex align-items-center gap-2" for="metodoTarjeta">
+                                                <i class="fa-solid fa-credit-card fs-5 text-primary"></i> Tarjeta de Crédito / Débito
+                                            </label>
+                                        </div>
+                                        <div class="mt-2 text-muted small ps-4">
+                                            Visa, MasterCard, American Express. Procesamiento instantáneo.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="card border p-3 rounded-4 payment-card h-100" id="cardTransferencia" onclick="seleccionarMetodo('TRANSFERENCIA')" style="cursor: pointer;">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" th:field="*{metodoPago}" value="TRANSFERENCIA" id="metodoTransferencia">
+                                            <label class="form-check-label fw-bold text-dark d-flex align-items-center gap-2" for="metodoTransferencia">
+                                                <i class="fa-solid fa-money-bill-transfer fs-5 text-success"></i> Transferencia / SINPE Móvil
+                                            </label>
+                                        </div>
+                                        <div class="mt-2 text-muted small ps-4">
+                                            Transferencia bancaria directa o SINPE Móvil al instante.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Formulario de tarjeta de crédito/débito -->
+                            <div id="seccionTarjeta" class="p-3 bg-light rounded-4 border">
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <h6 class="fw-bold text-dark mb-0">Detalles de la Tarjeta</h6>
+                                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                                        <i class="fa-solid fa-flask me-1"></i> Modo Prueba: Acepta cualquier número
+                                    </span>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Número de Tarjeta</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fa-regular fa-credit-card"></i></span>
+                                            <input type="text" th:field="*{numeroTarjeta}" class="form-control" placeholder="1234 5678 9101 1121" maxlength="19"/>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold">Nombre del Titular</label>
+                                        <input type="text" th:field="*{nombreTitular}" class="form-control text-uppercase" placeholder="COMO APARECE EN LA TARJETA"/>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Fecha de Expiración</label>
+                                        <input type="text" th:field="*{expiracion}" class="form-control text-center" placeholder="MM/AA" maxlength="5"/>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Código de Seguridad (CVV)</label>
+                                        <div class="input-group">
+                                            <input type="password" th:field="*{cvv}" class="form-control text-center" placeholder="123" maxlength="4"/>
+                                            <span class="input-group-text"><i class="fa-solid fa-lock text-muted"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Datos de transferencia bancaria / SINPE -->
+                            <div id="seccionTransferencia" class="p-3 bg-light rounded-4 border d-none">
+                                <h6 class="fw-bold text-dark mb-2">Datos para Transferencia o SINPE Móvil</h6>
+                                <div class="card p-3 mb-3 border-0 bg-white shadow-sm">
+                                    <p class="mb-1 small"><strong>SINPE Móvil:</strong> <span class="badge bg-success fs-6">8888-8888</span></p>
+                                    <p class="mb-1 small"><strong>A nombre de:</strong> TechStore Costa Rica S.A.</p>
+                                    <p class="mb-1 small"><strong>IBAN BCR:</strong> CR05015202001026284000</p>
+                                    <p class="mb-0 small"><strong>IBAN BAC:</strong> CR73010200009876543210</p>
+                                </div>
+
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold">Número de Comprobante / Referencia SINPE</label>
+                                    <input type="text" th:field="*{numeroComprobante}" class="form-control" placeholder="Ej: 987456123"/>
+                                    <small class="text-muted">Ingresa el número de referencia para verificar tu pago.</small>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-outline-secondary rounded-pill px-4 py-2" onclick="irAlPaso(1)">
+                                    <i class="fa-solid fa-arrow-left me-2"></i> Volver a Dirección
+                                </button>
+                                <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold" onclick="irAlPaso(3)">
+                                    Revisar Pedido <i class="fa-solid fa-arrow-right ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Paso 3: Resumen y confirmación final -->
+                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4 step-pane d-none" id="stepPane3">
+                            <h4 class="fw-bold text-dark mb-3">
+                                <i class="fa-solid fa-circle-check text-success me-2"></i>3. Resumen y Confirmación
+                            </h4>
+                            <hr class="mb-4">
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <div class="p-3 bg-light rounded-4 h-100 border">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-location-dot text-primary me-2"></i>Dirección de Entrega</h6>
+                                            <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" onclick="irAlPaso(1)">Editar</button>
+                                        </div>
+                                        <p class="mb-1 small" id="summaryNombre"><strong>Destinatario:</strong> -</p>
+                                        <p class="mb-1 small" id="summaryTelefono"><strong>Teléfono:</strong> -</p>
+                                        <p class="mb-1 small" id="summaryDireccion"><strong>Dirección:</strong> -</p>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="p-3 bg-light rounded-4 h-100 border">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-wallet text-success me-2"></i>Método de Pago</h6>
+                                            <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" onclick="irAlPaso(2)">Editar</button>
+                                        </div>
+                                        <p class="mb-1 small" id="summaryMetodo"><strong>Forma de Pago:</strong> -</p>
+                                        <p class="mb-1 small text-muted" id="summaryDetallePago">Listo para procesar.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-light border rounded-4 d-flex align-items-center gap-3">
+                                <i class="fa-solid fa-shield-halved text-success fs-3"></i>
+                                <div class="small">
+                                    <strong>Garantía TechStore:</strong> Tu compra incluye 1 año de garantía directa y soporte técnico. Al hacer clic en "Confirmar y Pagar", tu orden será procesada inmediatamente.
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-outline-secondary rounded-pill px-4 py-2" onclick="irAlPaso(2)">
+                                    <i class="fa-solid fa-arrow-left me-2"></i> Volver a Pago
+                                </button>
+                                <button type="submit" class="btn btn-success rounded-pill px-5 py-2.5 fw-bold shadow-sm d-flex align-items-center gap-2">
+                                    <i class="fa-solid fa-lock"></i> Confirmar y Pagar ¢<span th:text="${#numbers.formatDecimal(carritoTotal, 1, 'POINT', 2, 'COMMA')}">0.00</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+
+                <!-- COLUMNA DERECHA: RESUMEN LATERAL DE PRODUCTOS -->
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top" style="top: 2rem;">
+                        <h5 class="fw-bold text-dark border-bottom pb-3 mb-3">
+                            <i class="fa-solid fa-cart-shopping me-2 text-primary"></i>Tu Pedido (<span th:text="${items.size()}">0</span>)
+                        </h5>
+
+                        <div class="overflow-auto mb-3" style="max-height: 280px;">
+                            <div class="d-flex align-items-center gap-3 mb-3 pb-2 border-bottom" th:each="item : ${items}">
+                                <img th:src="${item.rutaImagen}" class="rounded border p-1 bg-light" style="width: 55px; height: 55px; object-fit: contain;" alt="Img"/>
+                                <div class="flex-grow-1 min-w-0">
+                                    <h6 class="fw-bold text-dark mb-0 text-truncate small" th:text="${item.descripcion}">Producto</h6>
+                                    <div class="text-muted small">Cantidad: <span class="fw-bold text-dark" th:text="${item.cantidad}">1</span></div>
+                                </div>
+                                <div class="text-end fw-bold text-primary small">
+                                    ¢[[${#numbers.formatDecimal(item.precio * item.cantidad, 1, 'POINT', 2, 'COMMA')}]]
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-2 small text-muted">
+                            <span>Subtotal</span>
+                            <span class="fw-semibold text-dark">¢[[${#numbers.formatDecimal(carritoTotal, 1, 'POINT', 2, 'COMMA')}]]</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2 small text-muted">
+                            <span>Envío</span>
+                            <span class="badge bg-success-subtle text-success fw-bold">Gratis</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3 small text-muted">
+                            <span>Impuestos (I.V.A.)</span>
+                            <span class="fw-semibold text-dark">Incluido</span>
+                        </div>
+
+                        <hr class="my-2">
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="fw-bold fs-6 text-dark">Total a Pagar</span>
+                            <span class="fs-4 fw-bold text-primary">
+                                ¢[[${#numbers.formatDecimal(carritoTotal, 1, 'POINT', 2, 'COMMA')}]]
+                            </span>
+                        </div>
+
+                        <a th:href="@{/carrito/listado}" class="btn btn-outline-secondary w-100 rounded-pill py-2 small">
+                            <i class="fa-solid fa-pen-to-square me-1"></i> Modificar Carrito
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+
+        <script>
+            function irAlPaso(paso) {
+                if (paso === 2) {
+                    const form = document.getElementById('checkoutForm');
+                    const nombre = form.querySelector('[name="nombre"]').value.trim();
+                    const apellidos = form.querySelector('[name="apellidos"]').value.trim();
+                    const telefono = form.querySelector('[name="telefono"]').value.trim();
+                    const correo = form.querySelector('[name="correo"]').value.trim();
+                    const provincia = form.querySelector('[name="provincia"]').value;
+                    const canton = form.querySelector('[name="canton"]').value.trim();
+                    const direccion = form.querySelector('[name="direccionExacta"]').value.trim();
+
+                    if (!nombre || !apellidos || !telefono || !correo || !provincia || !canton || !direccion) {
+                        form.classList.add('was-validated');
+                        return;
+                    }
+                }
+
+                if (paso === 3) {
+                    const form = document.getElementById('checkoutForm');
+                    const nombre = form.querySelector('[name="nombre"]').value.trim();
+                    const apellidos = form.querySelector('[name="apellidos"]').value.trim();
+                    const telefono = form.querySelector('[name="telefono"]').value.trim();
+                    const provincia = form.querySelector('[name="provincia"]').value;
+                    const canton = form.querySelector('[name="canton"]').value.trim();
+                    const direccion = form.querySelector('[name="direccionExacta"]').value.trim();
+
+                    document.getElementById('summaryNombre').innerHTML = '<strong>Destinatario:</strong> ' + nombre + ' ' + apellidos;
+                    document.getElementById('summaryTelefono').innerHTML = '<strong>Teléfono:</strong> ' + telefono;
+                    document.getElementById('summaryDireccion').innerHTML = '<strong>Entrega:</strong> ' + provincia + ', ' + canton + ' - ' + direccion;
+
+                    const metodo = form.querySelector('input[name="metodoPago"]:checked').value;
+                    if (metodo === 'TARJETA') {
+                        document.getElementById('summaryMetodo').innerHTML = '<strong>Forma de Pago:</strong> <i class="fa-solid fa-credit-card text-primary me-1"></i> Tarjeta de Crédito/Débito';
+                        document.getElementById('summaryDetallePago').textContent = 'Pago electrónico procesado en línea.';
+                    } else {
+                        document.getElementById('summaryMetodo').innerHTML = '<strong>Forma de Pago:</strong> <i class="fa-solid fa-money-bill-transfer text-success me-1"></i> Transferencia / SINPE Móvil';
+                        const ref = form.querySelector('[name="numeroComprobante"]').value.trim();
+                        document.getElementById('summaryDetallePago').textContent = ref ? 'Comprobante: ' + ref : 'Pendiente de confirmación.';
+                    }
+                }
+
+                document.querySelectorAll('.step-pane').forEach(p => p.classList.add('d-none'));
+                const activePane = document.getElementById('stepPane' + paso);
+                if (activePane) activePane.classList.remove('d-none');
+
+                for (let i = 1; i <= 3; i++) {
+                    const indicator = document.getElementById('stepIndicator' + i);
+                    const num = indicator.querySelector('.step-number');
+                    const txt = indicator.querySelector('.step-text');
+                    
+                    if (i === paso) {
+                        num.className = 'step-number rounded-circle bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center';
+                        num.textContent = i;
+                        txt.className = 'step-text fw-bold text-dark';
+                    } else if (i < paso) {
+                        num.className = 'step-number rounded-circle bg-success text-white fw-bold d-inline-flex align-items-center justify-content-center';
+                        num.innerHTML = '<i class="fa-solid fa-check"></i>';
+                        txt.className = 'step-text fw-semibold text-dark';
+                    } else {
+                        num.className = 'step-number rounded-circle bg-light text-muted border fw-bold d-inline-flex align-items-center justify-content-center';
+                        num.textContent = i;
+                        txt.className = 'step-text fw-semibold text-muted';
+                    }
+                }
+
+                window.scrollTo({ top: 100, behavior: 'smooth' });
+            }
+
+            function seleccionarMetodo(metodo) {
+                const radioTarjeta = document.getElementById('metodoTarjeta');
+                const radioTransferencia = document.getElementById('metodoTransferencia');
+                const cardTarjeta = document.getElementById('cardTarjeta');
+                const cardTransferencia = document.getElementById('cardTransferencia');
+                const secTarjeta = document.getElementById('seccionTarjeta');
+                const secTransferencia = document.getElementById('seccionTransferencia');
+
+                if (metodo === 'TARJETA') {
+                    radioTarjeta.checked = true;
+                    cardTarjeta.classList.add('border-primary', 'bg-light-subtle');
+                    cardTransferencia.classList.remove('border-primary', 'bg-light-subtle');
+                    secTarjeta.classList.remove('d-none');
+                    secTransferencia.classList.add('d-none');
+                } else {
+                    radioTransferencia.checked = true;
+                    cardTransferencia.classList.add('border-primary', 'bg-light-subtle');
+                    cardTarjeta.classList.remove('border-primary', 'bg-light-subtle');
+                    secTransferencia.classList.remove('d-none');
+                    secTarjeta.classList.add('d-none');
+                }
+            }
+        </script>
+    </body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns="http://www.w3.org/1999/xhtml">
+    <head th:replace="~{general/fragmentos :: head}">
+        <title>TechStore - Pedido Confirmado</title>
+    </head>
+    <body class="bg-light">
+
+        <!-- Navbar global -->
+        <header th:replace="~{general/fragmentos :: navbar}"></header>
+
+        <main class="container my-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    
+                    <!-- Tarjeta de Éxito / Comprobante -->
+                    <div class="card border-0 shadow-sm rounded-4 p-5 bg-white text-center mb-4">
+                        <div class="mb-3">
+                            <span class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center shadow-sm" style="width: 75px; height: 75px;">
+                                <i class="fa-solid fa-check fa-2x"></i>
+                            </span>
+                        </div>
+
+                        <h2 class="fw-bold text-dark mb-1">¡Gracias por tu compra!</h2>
+                        <p class="text-muted">Tu pedido ha sido procesado y registrado con éxito.</p>
+                        
+                        <div class="badge bg-light text-dark border px-3 py-2 fs-6 rounded-pill mx-auto mb-4">
+                            Número de Factura / Orden: <span class="fw-bold text-primary">#[[${factura.idFactura}]]</span>
+                        </div>
+
+                        <!-- Detalles de la Factura -->
+                        <div class="text-start bg-light p-4 rounded-4 mb-4 border">
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <span class="text-muted small d-block">Fecha de la Orden:</span>
+                                    <strong class="text-dark" th:text="${#temporals.format(factura.fecha, 'dd/MM/yyyy HH:mm')}">22/08/2026 09:30</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="text-muted small d-block">Estado del Pago:</span>
+                                    <span class="badge bg-success text-white"><i class="fa-solid fa-circle-check me-1"></i>[[${factura.estado}]]</span>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="text-muted small d-block">Cliente:</span>
+                                    <strong class="text-dark">[[${factura.usuario.nombre}]] [[${factura.usuario.apellidos}]]</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="text-muted small d-block">Correo de Contacto:</span>
+                                    <strong class="text-dark">[[${factura.usuario.correo}]]</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lista de Productos Comprados -->
+                        <h5 class="fw-bold text-dark text-start mb-3 border-bottom pb-2">
+                            <i class="fa-solid fa-box-open me-2 text-primary"></i>Artículos Comprados
+                        </h5>
+                        <div class="table-responsive mb-4">
+                            <table class="table table-align-middle text-start">
+                                <thead class="table-light fs-7 text-uppercase">
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th class="text-center">Cant.</th>
+                                        <th class="text-end">Precio Unit.</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="v : ${ventas}">
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <img th:src="${v.producto.rutaImagen}" class="rounded border p-1 bg-light" style="width: 40px; height: 40px; object-fit: contain;" alt="Img"/>
+                                                <span class="fw-semibold text-dark" th:text="${v.producto.descripcion}">Producto</span>
+                                            </div>
+                                        </td>
+                                        <td class="text-center fw-bold" th:text="${v.cantidad}">1</td>
+                                        <td class="text-end text-muted">¢[[${#numbers.formatDecimal(v.precioHistorico, 1, 'POINT', 2, 'COMMA')}]]</td>
+                                        <td class="text-end fw-bold text-dark">¢[[${#numbers.formatDecimal(v.precioHistorico * v.cantidad, 1, 'POINT', 2, 'COMMA')}]]</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="3" class="text-end fw-bold fs-6 pt-3">Total Cancelado:</td>
+                                        <td class="text-end fw-bold fs-5 text-primary pt-3">
+                                            ¢[[${#numbers.formatDecimal(factura.total, 1, 'POINT', 2, 'COMMA')}]]
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <!-- Acciones -->
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                            <a th:href="@{/}" class="btn btn-primary rounded-pill px-4 py-2 fw-bold">
+                                <i class="fa-solid fa-house me-2"></i> Volver a la Tienda
+                            </a>
+                            <button onclick="window.print()" class="btn btn-outline-dark rounded-pill px-4 py-2">
+                                <i class="fa-solid fa-print me-2"></i> Imprimir Comprobante
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

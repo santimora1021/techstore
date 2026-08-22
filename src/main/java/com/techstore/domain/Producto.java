@@ -45,8 +45,7 @@ public class Producto implements Serializable {
     @Min(value=0, message="Las existencias deben ser mayor o igual a 0")
     private Integer existencias;
     
-    @Column(length=1024)
-    @Size(max=1024)
+    @Column(name = "ruta_imagen", columnDefinition = "TEXT")
     private String rutaImagen;
     
     private boolean activo;

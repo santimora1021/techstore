@@ -4,11 +4,14 @@
       xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 <head th:fragment="head">
     <meta charset="UTF-8"/>
+    <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}"/>
+    <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title th:text="#{aplicacion.titulo}">TechStore</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/webjars/font-awesome/css/all.min.css}" rel="stylesheet"/>
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+    <script th:src="@{/js/rutinas.js}"></script>
 </head>
 <body>
     <!-- BARRA DE NAVEGACIÓN GLOBAL (NAVBAR) -->
@@ -30,11 +33,19 @@
                     <li class="nav-item">
                         <a class="nav-link" th:href="@{/}">[[#{menu.inicio}]]</a>
                     </li>
-                    <li class="nav-item">
+                    
+                    <!-- Menú de administración -->
+                    <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN') or hasRole('ADMIN')">
                         <a class="nav-link" th:href="@{/producto/listado}">[[#{menu.productos}]]</a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN') or hasRole('ADMIN')">
                         <a class="nav-link" th:href="@{/categoria/listado}">[[#{menu.categorias}]]</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN') or hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/usuario/listado}">[[#{menu.usuarios}]]</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN') or hasRole('ADMIN') or hasRole('ROLE_VENDEDOR') or hasRole('VENDEDOR')">
+                        <a class="nav-link" th:href="@{/admin/pedidos}">[[#{menu.pedidos}]]</a>
                     </li>
                 </ul>
 
@@ -65,16 +76,53 @@
                     </li>
                 </ul>
 
-                <!-- BOTÓN DEL CARRITO -->
+                <!-- BOTÓN DE WISHLIST (SOLO AUTENTICADOS) -->
+                <a sec:authorize="isAuthenticated()" th:href="@{/wishlist/listado}" class="btn btn-outline-danger btn-sm me-2 d-flex align-items-center gap-1">
+                    <i class="fa-solid fa-heart"></i>
+                    <span>Deseos</span>
+                </a>
+
+                <!-- BOTÓN DEL CARRITO (PÚBLICO) -->
                 <a th:href="@{/carrito/listado}" class="btn btn-outline-light btn-sm me-3 d-flex align-items-center gap-2">
                     <i class="fa-solid fa-cart-shopping"></i>
                     <span>[[#{menu.carrito}]]</span>
                 </a>
 
-                <!-- Botón de Iniciar Sesión -->
-                <a th:href="@{/login}" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                <!-- Usuario no autenticado -->
+                <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-outline-light btn-sm rounded-pill px-3">
                     <i class="fa-solid fa-user"></i> [[#{menu.login}]]
                 </a>
+
+                <!-- Usuario autenticado -->
+                <div sec:authorize="isAuthenticated()" class="dropdown">
+                    <button class="btn btn-dark dropdown-toggle btn-sm d-flex align-items-center gap-2 border-0" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                        <!-- Foto de perfil del usuario -->
+                        <img th:if="${session.imagenUsuario != null}" th:src="${session.imagenUsuario}" class="rounded-circle border" style="width: 28px; height: 28px; object-fit: cover;" alt="Avatar"/>
+                        <i th:if="${session.imagenUsuario == null}" class="fa-solid fa-circle-user fs-5 text-light"></i>
+                        <span sec:authentication="name" class="fw-bold text-light">Usuario</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="userMenu">
+                        <li>
+                            <a class="dropdown-item py-2" th:href="@{/pedidos/mis-pedidos}">
+                                <i class="fa-solid fa-box-open text-primary me-2"></i> Mis Pedidos
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2" th:href="@{/wishlist/listado}">
+                                <i class="fa-solid fa-heart text-danger me-2"></i> Mi Lista de Deseos
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form th:action="@{/logout}" method="post" class="px-2 py-1">
+                                <button type="submit" class="btn btn-danger btn-sm w-100 rounded-pill fw-bold">
+                                    <i class="fa-solid fa-right-from-bracket me-1"></i> Cerrar Sesión
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+
             </div>
         </div>
     </header>

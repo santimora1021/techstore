@@ -56,4 +56,9 @@ public class ItemService {
             }
         }
     }
+
+    // Vaciar el carrito completo
+    public void limpiar() {
+        listaItems.clear();
+    }
 }

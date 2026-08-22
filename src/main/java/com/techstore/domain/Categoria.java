@@ -29,8 +29,7 @@ public class Categoria implements Serializable {
     @Size(max=50)
     private String descripcion;
     
-    @Column(length=1024)
-    @Size(max=1024)
+    @Column(name = "ruta_imagen", columnDefinition = "TEXT")
     private String rutaImagen;
     
     private boolean activo;

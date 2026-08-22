@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/fragmentos :: head}"/>
+
+    <body class="bg-light">
+        <div class="container d-flex justify-content-center align-items-center min-vh-100">
+            <div class="card shadow-sm border-0 p-4" style="width: 100%; max-width: 400px;">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-primary">TechStore</h2>
+                </div>
+
+                <!-- Alertas de error/logout/éxito -->
+                <div th:if="${todoOk}" class="alert alert-success py-2" role="alert">
+                    <small><i class="fa-solid fa-circle-check me-1"></i> [[${todoOk}]]</small>
+                </div>
+                <div th:if="${error}" class="alert alert-danger py-2" role="alert">
+                    <small><i class="fa-solid fa-triangle-exclamation me-1"></i> [[${error}]]</small>
+                </div>
+                <div th:if="${param.error}" class="alert alert-danger py-2" role="alert">
+                    <small>Usuario o contraseña incorrectos.</small>
+                </div>
+                <div th:if="${param.logout}" class="alert alert-info py-2" role="alert">
+                    <small>Has cerrado sesión con éxito.</small>
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Usuario</label>
+                        <input type="text" id="username" name="username" class="form-control" autofocus required/>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input type="password" id="password" name="password" class="form-control" required/>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary fw-bold py-2">Ingresar</button>
+                    </div>
+                </form>
+
+                <!-- ENLACES DE REGISTRO Y RECUPERACIÓN -->
+                <div class="text-center mt-4 pt-3 border-top">
+                    <p class="mb-1 text-muted">¿No tienes una cuenta?</p>
+                    <a th:href="@{/registro/nuevo}" class="btn btn-outline-primary btn-sm fw-bold w-100 mb-2">
+                        <i class="fa-solid fa-user-plus me-1"></i> Crear Cuenta
+                    </a>
+                    <a th:href="@{/registro/recordar}" class="text-decoration-none small text-secondary">
+                        ¿Olvidaste tu contraseña?
+                    </a>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

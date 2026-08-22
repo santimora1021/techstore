@@ -16,10 +16,14 @@ public class ConsultaController {
 
     private final ProductoService productoService;
     private final CategoriaService categoriaService;
+    private final com.techstore.service.ResenaService resenaService;
 
-    public ConsultaController(ProductoService productoService, CategoriaService categoriaService) {
+    public ConsultaController(ProductoService productoService,
+                              CategoriaService categoriaService,
+                              com.techstore.service.ResenaService resenaService) {
         this.productoService = productoService;
         this.categoriaService = categoriaService;
+        this.resenaService = resenaService;
     }
 
     // Método encargado de filtrar la tecnología al presionar una pestaña
@@ -54,14 +58,32 @@ public class ConsultaController {
     }
 
     @GetMapping("/producto/detalle/{idProducto}")
-    public String verDetalle(@PathVariable("idProducto") Integer idProducto, Model model) {
+    public String verDetalle(@PathVariable("idProducto") Integer idProducto, Model model, java.security.Principal principal) {
         var productoOpt = productoService.getProducto(idProducto);
         if (productoOpt.isEmpty()) {
             return "redirect:/"; // Si no existe, vuelve a la vitrina principal
         }
 
-        model.addAttribute("producto", productoOpt.get());
-        return "/producto/detalle"; // Apunta a la nueva vista de pantalla completa
+        var producto = productoOpt.get();
+        model.addAttribute("producto", producto);
+
+        var resenas = resenaService.getResenasPorProducto(idProducto);
+        var promedioCalificacion = resenaService.getPromedioCalificacion(idProducto);
+        var totalResenas = resenaService.getCantidadResenas(idProducto);
+
+        boolean haComprado = false;
+        if (principal != null) {
+            haComprado = resenaService.haCompradoProducto(principal.getName(), idProducto);
+            resenaService.getResenaDeUsuario(principal.getName(), idProducto)
+                    .ifPresent(r -> model.addAttribute("miResena", r));
+        }
+
+        model.addAttribute("resenas", resenas);
+        model.addAttribute("promedioCalificacion", promedioCalificacion);
+        model.addAttribute("totalResenas", totalResenas);
+        model.addAttribute("haComprado", haComprado);
+
+        return "/producto/detalle"; // Apunta a la vista de pantalla completa
     }
 
     // Filtramos los productos por el rango de precios seleccionado y se ordena ascendentemente

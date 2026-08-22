@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns="http://www.w3.org/1999/xhtml">
+    <head th:replace="~{general/fragmentos :: head}">
+        <title>TechStore - Mis Pedidos</title>
+    </head>
+    <body class="bg-light">
+
+        <!-- Navbar global -->
+        <header th:replace="~{general/fragmentos :: navbar}"></header>
+
+        <main class="container my-5">
+            <!-- Título y Encabezado -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1">
+                        <i class="fa-solid fa-box-open text-primary me-2"></i>Mis Pedidos
+                    </h2>
+                    <p class="text-muted small mb-0">Consulta el historial y estado de todas tus compras realizadas.</p>
+                </div>
+                <a th:href="@{/}" class="btn btn-outline-primary rounded-pill px-4 btn-sm">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Seguir Comprando
+                </a>
+            </div>
+
+            <!-- Si NO hay pedidos -->
+            <div th:if="${facturas == null || facturas.isEmpty()}" class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
+                <div class="mb-3">
+                    <span class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="fa-solid fa-receipt text-muted fa-2x"></i>
+                    </span>
+                </div>
+                <h4 class="fw-bold text-dark mb-2">Aún no tienes pedidos registrados</h4>
+                <p class="text-muted small mb-4">Explora nuestro catálogo de tecnología y encuentra los mejores productos para ti.</p>
+                <div>
+                    <a th:href="@{/}" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
+                        <i class="fa-solid fa-store me-2"></i> Ver Catálogo de Productos
+                    </a>
+                </div>
+            </div>
+
+            <!-- Listado de Pedidos -->
+            <div th:if="${facturas != null && !facturas.isEmpty()}" class="row g-3">
+                <div class="col-12" th:each="factura : ${facturas}">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white hover-shadow transition">
+                        <div class="row align-items-center g-3">
+                            <!-- Columna 1: Info básica y número de orden -->
+                            <div class="col-md-3">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-6 rounded-pill px-3 py-1">
+                                        Orden #[[${factura.idFactura}]]
+                                    </span>
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="fa-regular fa-calendar me-1"></i>
+                                    <span th:text="${#temporals.format(factura.fecha, 'dd/MM/yyyy HH:mm')}">22/08/2026 10:00</span>
+                                </div>
+                            </div>
+
+                            <!-- Columna 2: Estado del pedido -->
+                            <div class="col-md-3 text-md-center">
+                                <span class="text-muted small d-block mb-1">Estado de la Orden:</span>
+                                <span th:if="${factura.estado == 'Pagada'}" class="badge bg-success text-white px-3 py-2 rounded-pill">
+                                    <i class="fa-solid fa-circle-check me-1"></i> Pagada
+                                </span>
+                                <span th:if="${factura.estado == 'Activa'}" class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+                                    <i class="fa-solid fa-clock me-1"></i> En Proceso
+                                </span>
+                                <span th:if="${factura.estado == 'Anulada'}" class="badge bg-danger text-white px-3 py-2 rounded-pill">
+                                    <i class="fa-solid fa-ban me-1"></i> Anulada
+                                </span>
+                            </div>
+
+                            <!-- Columna 3: Total pagado -->
+                            <div class="col-md-3 text-md-center">
+                                <span class="text-muted small d-block mb-1">Total Cancelado:</span>
+                                <span class="fw-bold fs-5 text-dark">
+                                    ¢[[${#numbers.formatDecimal(factura.total, 1, 'POINT', 2, 'COMMA')}]]
+                                </span>
+                            </div>
+
+                            <!-- Columna 4: Botón Ver Detalle -->
+                            <div class="col-md-3 text-md-end">
+                                <a th:href="@{/pedidos/detalle/{id}(id=${factura.idFactura})}" class="btn btn-outline-primary rounded-pill px-4 fw-bold w-100 w-md-auto">
+                                    Ver Detalle <i class="fa-solid fa-chevron-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

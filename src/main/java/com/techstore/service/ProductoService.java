@@ -16,13 +16,13 @@ public class ProductoService {
     private final ProductoRepository productoRepository;
     private final FirebaseStorageService firebaseStorageService;
 
-    // Inyección directa por constructor de los componentes requeridos
+    
     public ProductoService(ProductoRepository productoRepository, FirebaseStorageService firebaseStorageService) {
         this.productoRepository = productoRepository;
         this.firebaseStorageService = firebaseStorageService;
     }
 
-    // 1. Recupera la lista general de productos (activos o todos)
+    // Obtener productos (activos o todos)
     @Transactional(readOnly = true)
     public List<Producto> getProductos(boolean activos) {
         var lista = productoRepository.findAll();
@@ -32,13 +32,13 @@ public class ProductoService {
         return lista;
     }
 
-    // 2. Obtiene un producto específico por su ID
+    // Obtener un producto por ID
     @Transactional(readOnly = true)
     public Optional<Producto> getProducto(Integer idProducto) {
         return productoRepository.findById(idProducto);
     }
 
-    // 3. Guarda o actualiza un producto sincronizando la multimedia en Firebase
+    // Guardar o actualizar un producto y su imagen
     @Transactional
     public void save(Producto producto, MultipartFile imagenFile) {
         producto = productoRepository.save(producto);
@@ -54,7 +54,7 @@ public class ProductoService {
         }
     }
 
-    // 4. Elimina un dispositivo del inventario por su ID
+    // Eliminar un producto por ID
     @Transactional
     public void delete(Integer idProducto) {
         if (!productoRepository.existsById(idProducto)) {
@@ -63,7 +63,7 @@ public class ProductoService {
         productoRepository.deleteById(idProducto);
     }
 
-    // 5. HU-01: Filtro dinámico para las pestañas de la vitrina pública (ConsultaController)
+    // Filtro de productos por categoría para la vitrina pública
     @Transactional(readOnly = true)
     public List<Producto> getProductosPorCategoria(Integer idCategoria) {
         return productoRepository.findByActivoTrue().stream()
@@ -73,7 +73,7 @@ public class ProductoService {
 
     @Transactional(readOnly = true)
     public List<Producto> buscarPorDescripcion(String texto) {
-        // Si la caja de texto viene vacía o solo con espacios, retorna la lista general completa
+        // Retorna la lista completa si el texto está vacío
         if (texto == null || texto.strip().isEmpty()) {
             return productoRepository.findAll();
         }
